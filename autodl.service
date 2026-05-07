@@ -1,0 +1,28 @@
+[Unit]
+Description=CinePilot — Letterboxd watchlist auto-downloader
+# Start after the network is available
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/CinePilot/autodl start
+Restart=on-failure
+# Wait 30s before restarting — be gentle on the laptop
+RestartSec=30s
+# Don't flood logs on repeated crashes
+StartLimitIntervalSec=5min
+StartLimitBurst=3
+
+# Laptop-friendly resource limits
+# Don't let it eat CPU on background burst
+CPUSchedulingPolicy=idle
+# Nice level 10 = lower priority than user apps
+Nice=10
+# Prevent accidental giant log files
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# Start when the user logs in, stop when they log out
+WantedBy=default.target
