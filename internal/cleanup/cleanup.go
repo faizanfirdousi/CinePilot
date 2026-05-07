@@ -111,7 +111,7 @@ func printSummary(movies []*db.Movie, dryRun bool) {
 		fmt.Printf("  - %s (%d) — %s\n", m.Title, m.Year, reason)
 	}
 	if !dryRun {
-		fmt.Println("  Run `autodl cleanup --dry-run` to preview without deleting.")
+		fmt.Println("  Run `cinepilot cleanup --dry-run` to preview without deleting.")
 	}
 	fmt.Println()
 }

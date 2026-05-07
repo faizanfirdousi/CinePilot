@@ -141,6 +141,17 @@ func (d *DB) Upsert(m *Movie) (inserted bool, err error) {
 	return rows > 0, nil
 }
 
+// DeleteByTitle completely removes a movie from the database matching the title (case-insensitive substring).
+// Returns the number of rows deleted.
+func (d *DB) DeleteByTitle(title string) (int64, error) {
+	likePattern := "%" + title + "%"
+	res, err := d.conn.Exec(`DELETE FROM movies WHERE title LIKE ?`, likePattern)
+	if err != nil {
+		return 0, fmt.Errorf("deleting movie by title: %w", err)
+	}
+	return res.RowsAffected()
+}
+
 // GetByLetterboxdID returns the movie with the given Letterboxd ID, or nil if not found.
 func (d *DB) GetByLetterboxdID(id string) (*Movie, error) {
 	row := d.conn.QueryRow(

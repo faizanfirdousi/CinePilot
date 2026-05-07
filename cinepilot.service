@@ -6,7 +6,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=%h/CinePilot/autodl start
+ExecStart=/usr/local/bin/cinepilot start
 Restart=on-failure
 # Wait 30s before restarting — be gentle on the laptop
 RestartSec=30s

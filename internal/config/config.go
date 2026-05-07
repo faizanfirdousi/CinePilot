@@ -74,6 +74,19 @@ func Load(path string) (*Config, error) {
 		path = filepath.Join(home, path[2:])
 	}
 
+	// Auto-generate config file if it doesn't exist
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		err = generateDefaultConfig(path)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create default config at %s: %w", path, err)
+		}
+		fmt.Printf("\n🎬 Welcome to CinePilot!\n\n")
+		fmt.Printf("A default configuration file has been created at:\n  %s\n\n", path)
+		fmt.Printf("Please edit this file to set your Letterboxd username, Jackett API key,\n")
+		fmt.Printf("and qBittorrent credentials before starting the daemon.\n\n")
+		os.Exit(0)
+	}
+
 	cfg := defaults()
 	if _, err := toml.DecodeFile(path, cfg); err != nil {
 		return nil, fmt.Errorf("parsing config %s: %w", path, err)
@@ -82,6 +95,54 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("invalid config: %w", err)
 	}
 	return cfg, nil
+}
+
+func generateDefaultConfig(path string) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	home, _ := os.UserHomeDir()
+	moviesDir := filepath.Join(home, "Movies")
+
+	content := fmt.Sprintf(`# cinepilot configuration
+
+[letterboxd]
+username = "" # REQUIRED: Your Letterboxd username
+poll_interval_minutes = 30
+
+[resolver]
+jackett_url = "http://localhost:9117"
+jackett_api_key = "" # REQUIRED: Get from Jackett Dashboard
+preferred_quality = ["1080p", "720p", "4K"]
+min_seeders = 5
+max_resolve_retries = 3
+
+[downloader]
+client = "qbittorrent"
+host = "http://localhost:8080"
+username = "admin"
+password = "adminadmin"
+movies_dir = "%s" # Change to your preferred movies directory
+max_concurrent_downloads = 1
+min_free_disk_gb = 20
+
+[cleanup]
+schedule_cron = "0 20 * * *" # Daily at 8 PM
+delete_watched_after_days = 14
+delete_stale_after_days = 90
+dry_run_default = false
+notify_before_delete = true
+
+[db]
+path = "~/.config/cinepilot/state.db"
+
+[log]
+level = "info" # debug | info | warn | error
+file = "~/.config/cinepilot/cinepilot.log"
+`, moviesDir)
+
+	return os.WriteFile(path, []byte(content), 0644)
 }
 
 func defaults() *Config {

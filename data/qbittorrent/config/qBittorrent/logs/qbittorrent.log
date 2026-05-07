@@ -1,0 +1,42 @@
+(N) 2026-05-07T11:57:13 - qBittorrent v5.2.0 started. Process ID: 154
+(N) 2026-05-07T11:57:13 - Using config directory: /config/qBittorrent
+(N) 2026-05-07T11:57:13 - Trying to listen on the following list of IP addresses: "0.0.0.0:6881,[::]:6881"
+(I) 2026-05-07T11:57:13 - Peer ID: "-qB5200-"
+(I) 2026-05-07T11:57:13 - HTTP User-Agent: "qBittorrent/5.2.0"
+(I) 2026-05-07T11:57:13 - Distributed Hash Table (DHT) support: ON
+(I) 2026-05-07T11:57:13 - Local Peer Discovery support: ON
+(I) 2026-05-07T11:57:13 - Peer Exchange (PeX) support: ON
+(I) 2026-05-07T11:57:13 - Anonymous mode: OFF
+(I) 2026-05-07T11:57:13 - Encryption support: ON
+(I) 2026-05-07T11:57:13 - Successfully listening on IP. IP: "127.0.0.1". Port: "TCP/6881"
+(I) 2026-05-07T11:57:13 - Successfully listening on IP. IP: "127.0.0.1". Port: "UTP/6881"
+(I) 2026-05-07T11:57:13 - Successfully listening on IP. IP: "::1". Port: "TCP/6881"
+(I) 2026-05-07T11:57:13 - Successfully listening on IP. IP: "::1". Port: "UTP/6881"
+(W) 2026-05-07T11:57:13 - Couldn't load IP geolocation database. Reason: No such file or directory
+(N) 2026-05-07T11:57:13 - Using built-in WebUI.
+(W) 2026-05-07T11:57:13 - Couldn't load WebUI translation for selected locale (C).
+(N) 2026-05-07T11:57:13 - WebUI: Now listening on IP: *, port: 8080
+(W) 2026-05-07T11:57:18 - Couldn't download IP geolocation database file. Reason: The remote host name was not found (invalid hostname)
+(N) 2026-05-07T12:58:04 - qBittorrent termination initiated
+(N) 2026-05-07T12:58:04 - Saving resume data completed.
+(N) 2026-05-07T12:58:04 - BitTorrent session successfully finished.
+(N) 2026-05-07T12:58:05 - qBittorrent is now ready to exit
+(N) 2026-05-07T18:43:31 - qBittorrent v5.2.0 started. Process ID: 152
+(N) 2026-05-07T18:43:31 - Using config directory: /config/qBittorrent
+(N) 2026-05-07T18:43:31 - Trying to listen on the following list of IP addresses: "0.0.0.0:6881,[::]:6881"
+(I) 2026-05-07T18:43:31 - Peer ID: "-qB5200-"
+(I) 2026-05-07T18:43:31 - HTTP User-Agent: "qBittorrent/5.2.0"
+(I) 2026-05-07T18:43:31 - Distributed Hash Table (DHT) support: ON
+(I) 2026-05-07T18:43:31 - Local Peer Discovery support: ON
+(I) 2026-05-07T18:43:31 - Peer Exchange (PeX) support: ON
+(I) 2026-05-07T18:43:31 - Anonymous mode: OFF
+(I) 2026-05-07T18:43:31 - Encryption support: ON
+(W) 2026-05-07T18:43:31 - Couldn't load IP geolocation database. Reason: No such file or directory
+(N) 2026-05-07T18:43:31 - Using built-in WebUI.
+(W) 2026-05-07T18:43:31 - Couldn't load WebUI translation for selected locale (C).
+(N) 2026-05-07T18:43:31 - WebUI: Now listening on IP: *, port: 8080
+(I) 2026-05-07T18:43:31 - Successfully listening on IP. IP: "127.0.0.1". Port: "TCP/6881"
+(I) 2026-05-07T18:43:31 - Successfully listening on IP. IP: "127.0.0.1". Port: "UTP/6881"
+(I) 2026-05-07T18:43:31 - Successfully listening on IP. IP: "::1". Port: "TCP/6881"
+(I) 2026-05-07T18:43:31 - Successfully listening on IP. IP: "::1". Port: "UTP/6881"
+(W) 2026-05-07T18:43:36 - Couldn't download IP geolocation database file. Reason: The remote host name was not found (invalid hostname)

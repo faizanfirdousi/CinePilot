@@ -75,7 +75,7 @@ func (p *Poller) Run(ctx context.Context) {
 }
 
 // RunOnce executes exactly one poll cycle and returns.
-// Used by the `autodl poll` command for on-demand testing.
+// Used by the `cinepilot poll` command for on-demand testing.
 func (p *Poller) RunOnce(ctx context.Context) {
 	logger.Infof("[poller] one-shot poll for user=%s", p.username)
 	p.poll(ctx)
@@ -225,7 +225,7 @@ func (p *Poller) fetchPage(ctx context.Context, url string) ([]scrapedMovie, boo
 		return nil, false, err
 	}
 	// Letterboxd requires a real User-Agent or it returns 403.
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; autodl/1.0)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; cinepilot/1.0)")
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
 
 	resp, err := p.client.Do(req)

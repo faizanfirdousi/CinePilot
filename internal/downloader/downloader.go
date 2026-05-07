@@ -2,6 +2,7 @@ package downloader
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net"
@@ -173,7 +174,7 @@ func (d *Downloader) addTorrent(ctx context.Context, magnetLink, savePath string
 	form := url.Values{}
 	form.Set("urls", magnetLink)
 	form.Set("savepath", savePath)
-	form.Set("category", "autodl")
+	form.Set("category", "cinepilot")
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint,
 		strings.NewReader(form.Encode()))
@@ -230,4 +231,53 @@ func extractMagnetHash(magnet string) string {
 		}
 	}
 	return ""
+}
+
+// TorrentInfo represents the live status of a torrent from qBittorrent.
+type TorrentInfo struct {
+	Hash     string  `json:"hash"`
+	Name     string  `json:"name"`
+	Progress float64 `json:"progress"`
+	State    string  `json:"state"`
+	SavePath string  `json:"save_path"`
+	Size     int64   `json:"size"`
+}
+
+// GetTorrentsStatus fetches the live status of all cinepilot torrents from qBittorrent.
+func (d *Downloader) GetTorrentsStatus(ctx context.Context) ([]TorrentInfo, error) {
+	if d.cookie == "" {
+		if err := d.login(ctx); err != nil {
+			return nil, fmt.Errorf("qbittorrent login: %w", err)
+		}
+	}
+
+	endpoint := fmt.Sprintf("%s/api/v2/torrents/info?category=cinepilot", d.cfg.Host)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Cookie", d.cookie)
+
+	resp, err := d.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request info: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+		// Session might have expired, clear cookie to force re-login next time
+		d.cookie = ""
+		return nil, fmt.Errorf("unauthorized (session expired)")
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+	}
+
+	var torrents []TorrentInfo
+	if err := json.NewDecoder(resp.Body).Decode(&torrents); err != nil {
+		return nil, fmt.Errorf("decoding json: %w", err)
+	}
+
+	return torrents, nil
 }

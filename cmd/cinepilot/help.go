@@ -98,6 +98,7 @@ func rootHelp(_ *cobra.Command) string {
 		{"list", "List every tracked movie with status"},
 		{"watched", "Mark a movie as watched  " + c(colorPurple, "<title>")},
 		{"retry", "Re-queue an unresolved movie  " + c(colorPurple, "<title>")},
+		{"forget", "Untrack a movie completely  " + c(colorPurple, "<title>")},
 	}
 	for _, row := range libCmds {
 		b.WriteString(fmt.Sprintf("    %-14s %s\n", c(colorCyan, row[0]), c(colorDim, row[1])))

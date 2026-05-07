@@ -41,6 +41,7 @@ downloads new movies via your local torrent client.`,
 		cmdStatus(),
 		cmdList(),
 		cmdWatched(),
+		cmdForget(),
 		cmdCleanup(),
 		cmdRetry(),
 		cmdBootstrap(),
@@ -318,7 +319,7 @@ func cmdPoll() *cobra.Command {
 func cmdStatus() *cobra.Command {
 	return &cobra.Command{
 		Use:   "status",
-		Short: "Show download queue and active statuses",
+		Short: "Show download queue and live statuses",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := loadConfig()
 			if err != nil {
@@ -330,10 +331,50 @@ func cmdStatus() *cobra.Command {
 			}
 			defer database.Close()
 
+			dl := downloader.New(cfg.Downloader)
+			ctx := context.Background()
+
+			// Fetch live torrent info from qBittorrent
+			liveTorrents, err := dl.GetTorrentsStatus(ctx)
+			var liveMap = make(map[string]downloader.TorrentInfo)
+			if err == nil {
+				for _, t := range liveTorrents {
+					liveMap[strings.ToLower(t.Hash)] = t
+				}
+			}
+
 			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(w, "STATUS\tTITLE\tYEAR")
 			fmt.Fprintln(w, "------\t-----\t----")
-			for _, status := range []string{db.StatusDownloading, db.StatusQueued, db.StatusUnresolved} {
+
+			// 1. Check currently downloading
+			downloading, err := database.GetByStatus(db.StatusDownloading)
+			if err != nil {
+				return err
+			}
+			for _, m := range downloading {
+				statusStr := "downloading"
+				
+				if err == nil {
+					if info, ok := liveMap[strings.ToLower(m.TorrentHash)]; ok {
+						if info.Progress >= 1.0 || info.State == "uploading" || info.State == "pausedUP" {
+							// It's finished! Auto-correct DB
+							_ = database.SetDownloaded(m.ID, info.SavePath, info.Size)
+							statusStr = "downloaded"
+						} else {
+							statusStr = fmt.Sprintf("downloading (%.1f%%)", info.Progress*100)
+						}
+					} else {
+						// Not found in qBittorrent anymore
+						statusStr = "missing (deleted from qbit)"
+					}
+				}
+
+				fmt.Fprintf(w, "%s\t%s\t%d\n", statusStr, m.Title, m.Year)
+			}
+
+			// 2. Check queued and unresolved
+			for _, status := range []string{db.StatusQueued, db.StatusUnresolved} {
 				movies, err := database.GetByStatus(status)
 				if err != nil {
 					return err
@@ -342,6 +383,7 @@ func cmdStatus() *cobra.Command {
 					fmt.Fprintf(w, "%s\t%s\t%d\n", m.Status, m.Title, m.Year)
 				}
 			}
+
 			return w.Flush()
 		},
 	}
@@ -406,6 +448,37 @@ func cmdWatched() *cobra.Command {
 				return nil
 			}
 			fmt.Printf("✓ Marked %d movie(s) as watched: %q\n", n, args[0])
+			return nil
+		},
+	}
+}
+
+func cmdForget() *cobra.Command {
+	return &cobra.Command{
+		Use:   "forget <title>",
+		Short: "Completely untrack a movie from the database",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, err := loadConfig()
+			if err != nil {
+				return err
+			}
+			database, err := openDB(cfg)
+			if err != nil {
+				return err
+			}
+			defer database.Close()
+
+			n, err := database.DeleteByTitle(args[0])
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				fmt.Printf("No tracked movie found matching %q\n", args[0])
+				return nil
+			}
+			fmt.Printf("✓ Forgotten %d movie(s) matching %q.\n", n, args[0])
+			fmt.Println("  The next time the poller runs, it will treat this movie as a brand new addition.")
 			return nil
 		},
 	}
